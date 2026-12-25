@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080a14">
+<meta name="description" content="Chat Bot — a voice-ready personal assistant interface.">
+<title>Chat Bot — Personal AI Interface</title>
+<style>
+:root{color-scheme:dark;--bg:#070913;--panel:rgba(17,21,40,.78);--panel2:rgba(21,26,48,.72);--line:rgba(161,174,255,.13);--muted:#8991b0;--text:#f4f5ff;--blue:#63b8ff;--violet:#9a78ff;--cyan:#8eeaff;--shadow:0 24px 80px rgba(0,0,0,.42)}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}body{min-height:100vh;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 52% 14%,rgba(61,73,164,.18),transparent 42%),radial-gradient(ellipse at 88% 70%,rgba(102,48,170,.11),transparent 34%),radial-gradient(ellipse at 4% 88%,rgba(23,114,164,.10),transparent 32%);z-index:0}
+.noise{position:fixed;inset:0;pointer-events:none;opacity:.11;z-index:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.18'/%3E%3C/svg%3E")}
+button,input{font:inherit}button{color:inherit;cursor:pointer}.app{position:relative;z-index:1;display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh;max-width:1680px;margin:auto}
+.sidebar{border-right:1px solid var(--line);background:rgba(8,10,20,.58);backdrop-filter:blur(24px);padding:25px 17px;display:flex;flex-direction:column;gap:26px}
+.brand{display:flex;align-items:center;gap:12px;padding:2px 8px}.brand-mark{width:37px;height:37px;border-radius:13px;background:linear-gradient(135deg,#8deaff,#7b7cff 53%,#bd82ff);box-shadow:0 0 25px #7b7cff55;display:grid;place-items:center;color:#090d20;font-weight:900;font-size:18px}.brand-name{font-size:15px;font-weight:750;letter-spacing:.13em}.brand-sub{color:var(--muted);font-size:10px;letter-spacing:.18em;margin-top:3px}
+.new-chat{width:100%;border:1px solid rgba(132,160,255,.25);background:linear-gradient(110deg,rgba(76,118,210,.16),rgba(151,102,232,.13));border-radius:13px;padding:12px 13px;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:650;text-align:left;transition:.2s}.new-chat:hover,.side-link:hover{border-color:#8e9aff66;background-color:#25284788;transform:translateY(-1px)}
+.side-label{font-size:10px;color:#6f7898;letter-spacing:.18em;font-weight:750;padding:0 10px;margin-bottom:-13px}.side-nav{display:grid;gap:5px}.side-link{width:100%;border:1px solid transparent;background:transparent;padding:10px;border-radius:11px;display:flex;align-items:center;gap:11px;color:#bac1da;font-size:12px;text-align:left;transition:.2s}.side-link .ico{width:18px;text-align:center;color:#9ca8d4;font-size:15px}.side-spacer{flex:1}.profile{border-top:1px solid var(--line);padding:17px 5px 0;display:flex;gap:10px;align-items:center}.avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(140deg,#6dceff,#8468e8);display:grid;place-items:center;color:#10162c;font-size:12px;font-weight:900}.profile strong{display:block;font-size:12px}.profile small{color:var(--muted);font-size:10px}
+.main{min-width:0;display:flex;flex-direction:column;min-height:100vh}.topbar{height:76px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;padding:0 34px;backdrop-filter:blur(18px)}.page-title{font-size:13px;font-weight:650;letter-spacing:.08em;color:#dce2ff}.page-title span{color:#7782a6;font-weight:450}.top-actions{display:flex;gap:9px;align-items:center}.status{display:flex;align-items:center;gap:8px;color:#9da8c7;font-size:11px;padding:8px 12px;border:1px solid var(--line);border-radius:99px;background:#11162988}.dot{width:7px;height:7px;border-radius:50%;background:#63e8b2;box-shadow:0 0 12px #63e8b2}.icon-btn{width:36px;height:36px;border:1px solid var(--line);background:#12172a88;border-radius:11px;color:#bfc9e8;display:grid;place-items:center;font-size:15px}.icon-btn:hover{border-color:#90a0ff88;color:white}
+.content{width:min(1040px,100%);margin:0 auto;padding:28px 34px 34px;display:flex;flex-direction:column;flex:1;gap:20px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 275px;gap:26px;align-items:center;min-height:250px}.hero-copy{padding:12px 0}.eyebrow{font-size:10px;letter-spacing:.24em;color:#8d9dc9;font-weight:750}.hero h1{font-size:clamp(28px,4vw,43px);line-height:1.12;letter-spacing:-.045em;margin:13px 0 10px;font-weight:690}.hero h1 span{background:linear-gradient(90deg,#a8e8ff,#999cff 50%,#d4a1ff);-webkit-background-clip:text;background-clip:text;color:transparent}.hero p{color:#919bb9;font-size:13px;line-height:1.7;max-width:550px;margin:0}.orb-stage{height:250px;display:grid;place-items:center;position:relative;isolation:isolate}.orb-stage:before{content:"";position:absolute;width:210px;height:210px;border-radius:50%;background:radial-gradient(circle,rgba(83,114,255,.17),rgba(115,62,195,.07) 50%,transparent 70%);filter:blur(15px)}
+.orb-wrap{width:176px;height:176px;position:relative;display:grid;place-items:center}.orb{width:114px;height:114px;border-radius:50%;position:relative;z-index:2;background:radial-gradient(circle at 33% 27%,#fff 0,#a8eeff 7%,#6daeff 24%,#6753df 54%,#321c76 77%,#11132c 100%);box-shadow:inset -13px -17px 28px #100c38aa,inset 8px 7px 20px #d5ffff88,0 0 28px #5a8dff99,0 0 72px #7859ff77,0 0 115px #6d47ff40;animation:float 5.4s ease-in-out infinite,glow 4s ease-in-out infinite alternate}
+.orb:before{content:"";position:absolute;inset:12px 17px 45px 19px;border-radius:50%;background:linear-gradient(145deg,#ffffffaa,transparent 78%);filter:blur(5px);transform:rotate(-28deg)}.orb:after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 70% 78%,#b3a0ff33,transparent 43%)}
+.orbit{position:absolute;border:1px solid rgba(139,172,255,.28);border-radius:50%;inset:1px;transform:rotate(-22deg) scaleY(.35);animation:spin 12s linear infinite}.orbit.two{inset:12px -11px;transform:rotate(56deg) scaleY(.36);border-color:rgba(176,140,255,.32);animation-duration:17s;animation-direction:reverse}.orbit.three{inset:23px -20px;transform:rotate(90deg) scaleY(.33);border-color:rgba(122,222,255,.23);animation-duration:21s}.orb-core{position:absolute;inset:0;border-radius:50%;border:1px solid #d5eaff22;box-shadow:0 0 30px #7d9dff33}.orb-label{position:absolute;bottom:0;font-size:9px;color:#8794bd;letter-spacing:.24em;font-weight:700}
+.orb-wrap.listening .orb{animation:listen .85s ease-in-out infinite alternate,glow 1s ease-in-out infinite alternate}.orb-wrap.speaking .orb{animation:float 1.2s ease-in-out infinite,glow .55s ease-in-out infinite alternate}
+@keyframes float{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-7px) scale(1.025)}}@keyframes glow{from{filter:saturate(1)}to{filter:saturate(1.45) brightness(1.12)}}@keyframes spin{to{rotate:360deg}}@keyframes listen{from{transform:scale(.96)}to{transform:scale(1.08)}}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:18px;flex:1;min-height:390px}.chat-card,.widget{background:linear-gradient(145deg,rgba(20,25,47,.84),rgba(12,15,29,.83));border:1px solid var(--line);border-radius:19px;box-shadow:var(--shadow);backdrop-filter:blur(18px)}.chat-card{display:flex;flex-direction:column;min-height:430px;overflow:hidden}.card-head{padding:16px 19px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}.card-heading{font-size:12px;font-weight:700;letter-spacing:.04em}.card-heading small{display:block;color:#7782a2;font-size:10px;font-weight:450;margin-top:4px;letter-spacing:0}.mini-status{font-size:9px;color:#86dcb8;letter-spacing:.13em;display:flex;gap:7px;align-items:center}.chat-log{padding:20px;display:flex;flex-direction:column;gap:15px;flex:1;overflow:auto;max-height:420px;scroll-behavior:smooth}.message{display:flex;gap:10px;align-items:flex-start;max-width:92%;animation:appear .25s ease}.message.user{align-self:flex-end;flex-direction:row-reverse}.message-badge{width:27px;height:27px;border-radius:9px;background:linear-gradient(145deg,#5cbbe8,#8c68e6);display:grid;place-items:center;flex-shrink:0;color:#0e1428;font-size:11px;font-weight:900}.message.user .message-badge{background:#252d4a;color:#cbd5ff}.bubble{border:1px solid #9caeff18;background:rgba(34,40,69,.6);border-radius:4px 14px 14px 14px;padding:11px 13px;color:#dce2f7;font-size:12px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}.message.user .bubble{background:linear-gradient(135deg,rgba(60,93,166,.42),rgba(107,68,160,.38));border-radius:14px 4px 14px 14px;border-color:#9eabff2c}.bubble a{color:#a7dfff}.msg-time{font-size:9px;color:#65708f;margin-top:5px}.typing{display:flex;gap:4px;padding:4px}.typing i{width:5px;height:5px;border-radius:50%;background:#a3b5ff;animation:pulse 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}@keyframes pulse{0%,80%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-4px)}}@keyframes appear{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.composer-wrap{padding:13px 15px 15px;border-top:1px solid var(--line);background:#0c1020aa}.composer{display:flex;gap:9px;align-items:center;border:1px solid #9aabff2d;background:#080c19;border-radius:14px;padding:7px 8px 7px 14px;transition:.2s}.composer:focus-within{border-color:#8d9cff88;box-shadow:0 0 0 3px #7f8cff12}.composer input{min-width:0;flex:1;background:none;border:0;outline:0;color:white;font-size:12px;padding:8px 0}.composer input::placeholder{color:#697392}.send-btn{width:35px;height:35px;border:0;border-radius:10px;background:linear-gradient(135deg,#79d9fa,#8f7aff);color:#10142b;font-size:17px;font-weight:900}.tool-btn{width:34px;height:34px;border:1px solid transparent;background:transparent;border-radius:10px;color:#9ba8ce;font-size:15px}.tool-btn:hover,.tool-btn.active{background:#252c4d;color:#c5d8ff;border-color:#8ca4ff33}.composer-note{font-size:9px;color:#697391;padding:8px 5px 0}
+.right-rail{display:flex;flex-direction:column;gap:13px}.widget{padding:15px}.widget-title{font-size:10px;font-weight:750;letter-spacing:.14em;color:#aab6d9;margin-bottom:12px}.action-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.action{border:1px solid #9baaff1c;background:rgba(37,43,73,.45);border-radius:11px;padding:10px 7px;text-align:center;font-size:10px;color:#c5cce3;transition:.2s}.action:hover{background:#343b66aa;border-color:#9caaff66;transform:translateY(-2px)}.action span{display:block;font-size:17px;margin-bottom:6px}.memory-preview{font-size:11px;color:#9ba6c5;line-height:1.55}.memory-count{font-size:23px;color:#dbe6ff;font-weight:700;letter-spacing:-.04em}.memory-meta{font-size:9px;color:#75809f;margin-top:3px}.memory-link{border:0;background:none;color:#9edbff;font-size:10px;padding:12px 0 0;text-align:left}.camera-box{height:114px;border-radius:11px;background:radial-gradient(circle at 50% 50%,#26345d,#101629);border:1px solid var(--line);overflow:hidden;display:grid;place-items:center;position:relative}.camera-box video{width:100%;height:100%;object-fit:cover;display:none}.camera-placeholder{text-align:center;color:#8794b8;font-size:10px;line-height:1.7}.camera-controls{display:flex;justify-content:space-between;align-items:center;margin-top:10px}.camera-controls small{color:#7e89a9;font-size:9px}.tiny-btn{border:1px solid #9aaeff32;background:#242a49;border-radius:8px;padding:6px 9px;font-size:9px;color:#d8e2ff}.privacy-note{font-size:9px;color:#75809e;line-height:1.55;margin-top:9px}
+.footer{padding:0 34px 18px;text-align:center;color:#5f6987;font-size:9px;letter-spacing:.05em}
+.modal-backdrop{position:fixed;inset:0;z-index:20;background:#03040bdd;backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:20px}.modal-backdrop.open{display:flex}.modal{width:min(520px,100%);max-height:85vh;overflow:auto;background:#11162a;border:1px solid #a5b5ff2e;border-radius:18px;box-shadow:0 30px 100px #000b;padding:22px}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.modal-head h2{font-size:16px;margin:0}.close{border:1px solid var(--line);background:#202744;border-radius:9px;width:31px;height:31px}.setting-section{padding:14px 0;border-top:1px solid var(--line)}.setting-section h3{font-size:11px;margin:0 0 7px;color:#cbd5f5}.setting-section p{font-size:11px;color:#8994b2;line-height:1.6;margin:0}.setting-row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:9px 0;color:#c6cde2;font-size:11px}.danger{border:1px solid #d8787848;background:#381b2b;color:#ffb4bf;border-radius:9px;padding:8px 12px;font-size:10px}.memory-list{display:grid;gap:7px;margin-top:11px}.memory-item{display:flex;justify-content:space-between;gap:10px;padding:9px;background:#202744;border-radius:9px;font-size:11px;color:#d4dcf4}.memory-item button{background:none;border:0;color:#ff9cae}.empty{font-size:11px;color:#7b86a5;padding:10px 0}
+@media(max-width:1000px){.app{grid-template-columns:205px minmax(0,1fr)}.sidebar{padding-inline:13px}.workspace{grid-template-columns:minmax(0,1fr)}.right-rail{display:grid;grid-template-columns:1fr 1fr}.right-rail .widget:last-child{grid-column:1/-1}.hero{grid-template-columns:minmax(0,1fr) 210px}.orb-stage{transform:scale(.9)}}
+@media(max-width:700px){.app{display:block}.sidebar{display:none}.topbar{height:62px;padding:0 16px}.content{padding:17px 14px 23px;gap:13px}.hero{grid-template-columns:1fr;min-height:0;text-align:center;gap:0}.hero-copy{padding:6px 0 0}.hero p{margin:auto;font-size:12px}.orb-stage{height:190px;transform:scale(.78);margin-top:-9px;margin-bottom:-8px}.hero h1{font-size:31px}.workspace{gap:12px}.chat-card{min-height:440px}.chat-log{max-height:none;min-height:250px;padding:14px}.right-rail{grid-template-columns:1fr 1fr}.topbar .status{font-size:9px;padding:7px 9px}.page-title{font-size:11px}.footer{padding:0 15px 14px}.chat-card{border-radius:15px}.widget{padding:12px}.composer-wrap{padding:10px}.composer-note{font-size:8px}}
+</style>
+</head>
+<body>
+<div class="noise"></div>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><div class="brand-mark">✦</div><div><div class="brand-name">CHAT BOT</div><div class="brand-sub">PERSONAL INTERFACE</div></div></div>
+  <button class="new-chat" id="newChat"><span>＋</span> New conversation</button>
+  <div class="side-label">WORKSPACE</div>
+  <nav class="side-nav">
+    <button class="side-link" id="navChat"><span class="ico">◉</span> Assistant</button>
+    <button class="side-link" id="navMemory"><span class="ico">⌘</span> Memory vault</button>
+    <button class="side-link" id="navCamera"><span class="ico">◎</span> Camera view</button>
+    <button class="side-link" id="navConnect"><span class="ico">⟷</span> Connections</button>
+  </nav>
+  <div class="side-label">QUICK ACCESS</div>
+  <nav class="side-nav">
+    <button class="side-link launch" data-url="https://www.google.com"><span class="ico">⌕</span> Google Search</button>
+    <button class="side-link launch" data-url="https://www.youtube.com"><span class="ico">▷</span> YouTube</button>
+    <button class="side-link launch" data-url="https://github.com"><span class="ico">⌘</span> GitHub</button>
+    <button class="side-link launch" data-url="https://chatgpt.com"><span class="ico">✧</span> Open ChatGPT</button>
+  </nav>
+  <div class="side-spacer"></div>
+  <button class="side-link" id="settingsBtn"><span class="ico">⚙</span> Settings & privacy</button>
+  <div class="profile"><div class="avatar">CB</div><div><strong>Local workspace</strong><small>Personal assistant</small></div></div>
+</aside>
+<main class="main">
+  <header class="topbar"><div class="page-title">CHAT BOT <span>/ Assistant</span></div><div class="top-actions"><div class="status"><span class="dot"></span><span id="systemStatus">SYSTEM ONLINE · LOCAL MODE</span></div><button class="icon-btn" id="topSettings" aria-label="Settings">⚙</button></div></header>
+  <div class="content">
+    <section class="hero">
+      <div class="hero-copy"><div class="eyebrow">YOUR PERSONAL INTERFACE · 01</div><h1>Good to have you<br><span>back online.</span></h1><p>A voice-ready command centre for your ideas, tools and everyday tasks. Start by typing or speaking to the assistant.</p></div>
+      <div class="orb-stage"><div class="orb-wrap" id="orbWrap"><div class="orbit"></div><div class="orbit two"></div><div class="orbit three"></div><div class="orb"></div><div class="orb-core"></div><div class="orb-label" id="orbLabel">STANDING BY</div></div></div>
+    </section>
+    <section class="workspace">
+      <div class="chat-card">
+        <div class="card-head"><div class="card-heading">Assistant channel<small id="chatSub">Ready when you are · local assistant mode</small></div><div class="mini-status"><span class="dot"></span> ACTIVE</div></div>
+        <div class="chat-log" id="chatLog" aria-live="polite"></div>
+        <div class="composer-wrap">
+          <form class="composer" id="chatForm"><button type="button" class="tool-btn" id="micBtn" title="Speak" aria-label="Speak">🎙</button><input id="chatInput" autocomplete="off" placeholder="Message your assistant..." maxlength="1500"><button type="button" class="tool-btn" id="voiceBtn" title="Toggle spoken replies" aria-label="Toggle spoken replies">◖))</button><button class="send-btn" type="submit" aria-label="Send">↑</button></form>
+          <div class="composer-note">TRY: “Remember that my project is called Nova” · “What do you remember?” · “Search for space news”</div>
+        </div>
+      </div>
+      <aside class="right-rail">
+        <div class="widget"><div class="widget-title">QUICK COMMANDS</div><div class="action-grid">
+          <button class="action" data-command="What time is it?"><span>◷</span>Time & date</button>
+          <button class="action" data-command="Search for the latest space news"><span>⌕</span>Web search</button>
+          <button class="action" data-command="What do you remember?"><span>⌘</span>My memory</button>
+          <button class="action" data-command="Open YouTube"><span>▷</span>Open YouTube</button>
+        </div></div>
+        <div class="widget"><div class="widget-title">MEMORY VAULT</div><div class="memory-count" id="memoryCount">0</div><div class="memory-meta">saved notes on this device</div><div class="memory-preview" id="memoryPreview" style="margin-top:9px">Nothing saved yet. Tell me “remember that...” to add a note.</div><button class="memory-link" id="viewMemory">Manage saved memory ↗</button></div>
+        <div class="widget"><div class="widget-title">VISION INPUT</div><div class="camera-box"><video id="cameraVideo" autoplay muted playsinline></video><div class="camera-placeholder" id="cameraPlaceholder">◎<br>Camera is off<br><span style="color:#687493">Nothing is being viewed</span></div></div><div class="camera-controls"><small id="cameraStatus">Privacy shutter · CLOSED</small><button class="tiny-btn" id="cameraBtn">Enable camera</button></div><div class="privacy-note">Camera preview only. It is never recorded or uploaded by this app.</div></div>
+      </aside>
+    </section>
+  </div>
+  <footer class="footer">CHAT BOT · PERSONAL INTERFACE &nbsp;•&nbsp; MEMORY STAYS IN THIS BROWSER &nbsp;•&nbsp; CAMERA IS OFF BY DEFAULT</footer>
+</main>
+</div>
+<div class="modal-backdrop" id="modalBackdrop"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-head"><h2 id="modalTitle">Settings & privacy</h2><button class="close" id="closeModal" aria-label="Close">×</button></div><div id="modalContent"></div></section></div>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const STORE={memory:"chatbot.memory.v1",messages:"chatbot.messages.v1",voice:"chatbot.voice.v1"};
+function read(key,fallback){try{const v=localStorage.getItem(key);return v?JSON.parse(v):fallback}catch(e){return fallback}}
+function write(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch(e){toast("Browser storage is unavailable.")}}
+let memory=read(STORE.memory,[]),messages=read(STORE.messages,[]),voiceOn=read(STORE.voice,false),cameraStream=null,recognition=null,isListening=false;
+const intro={role:"assistant",text:"Systems are online. I’m your local assistant interface. I can remember notes on this device, speak replies, open connected websites and show a camera preview when you enable it. A hosted AI brain is not connected yet, so advanced open-ended answers are limited in this free version.\n\nTry “remember that ...”, “what do you remember?”, “search for ...” or “open YouTube”."};
+if(!Array.isArray(messages)||!messages.length){messages=[intro];write(STORE.messages,messages)}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function time(){return new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}
+function addMessage(role,text){messages.push({role,text:String(text).slice(0,5000),time:time()});if(messages.length>100)messages=messages.slice(-100);write(STORE.messages,messages);renderMessages()}
+function renderMessages(){const log=$("chatLog");log.innerHTML="";messages.forEach(m=>{const wrap=document.createElement("div");wrap.className="message "+(m.role==="user"?"user":"");const badge=document.createElement("div");badge.className="message-badge";badge.textContent=m.role==="user"?"YOU":"✦";const body=document.createElement("div");const bubble=document.createElement("div");bubble.className="bubble";bubble.textContent=m.text;const stamp=document.createElement("div");stamp.className="msg-time";stamp.textContent=m.time||"";body.append(bubble,stamp);wrap.append(badge,body);log.append(wrap)});log.scrollTop=log.scrollHeight}
+function toast(text){$("systemStatus").textContent=text.toUpperCase();setTimeout(()=>$("systemStatus").textContent="SYSTEM ONLINE · LOCAL MODE",2200)}
+function updateMemory(){memory=Array.isArray(memory)?memory:[];$("memoryCount").textContent=memory.length;$("memoryPreview").textContent=memory.length?memory[memory.length-1].text:"Nothing saved yet. Tell me “remember that...” to add a note.";write(STORE.memory,memory)}
+function setOrb(state,label){$("orbWrap").classList.remove("listening","speaking");if(state)$("orbWrap").classList.add(state);$("orbLabel").textContent=label}
+function speak(text){if(!voiceOn||!("speechSynthesis" in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=1;u.pitch=1.02;u.onstart=()=>setOrb("speaking","SPEAKING");u.onend=()=>setOrb("","STANDING BY");speechSynthesis.speak(u)}catch(e){}}
+function reply(text,shouldSpeak=true){addMessage("assistant",text);if(shouldSpeak)speak(text)}
+function normalized(s){return s.toLowerCase().trim()}
+function openExternal(url){window.open(url,"_blank","noopener,noreferrer")}
+const knownSites={youtube:"https://www.youtube.com",google:"https://www.google.com",github:"https://github.com",chatgpt:"https://chatgpt.com",gmail:"https://mail.google.com",calendar:"https://calendar.google.com",drive:"https://drive.google.com",maps:"https://maps.google.com",spotify:"https://open.spotify.com",wikipedia:"https://www.wikipedia.org"};
+function handle(input){
+ const raw=input.trim();const q=normalized(raw);if(!q)return;
+ addMessage("user",raw);
+ if(q.startsWith("remember that ")||q.startsWith("remember ")){
+   const note=raw.replace(/^remember(?: that)?\s+/i,"").trim();
+   if(!note){reply("Tell me what you’d like me to remember, for example: “Remember that my favourite project is Nova”.");return}
+   if(memory.some(x=>normalized(x.text)===normalized(note))){reply("I already have that saved in your memory vault.");return}
+   memory.push({id:Date.now()+Math.random(),text:note,created:new Date().toISOString()});updateMemory();reply("Saved to your memory vault on this device. You can review or delete it in Memory Vault.");return;
+ }
+ if(q.includes("what do you remember")||q.includes("show my memory")||q==="memory"){
+   reply(memory.length?"Here’s what I have saved on this device:\n"+memory.map((x,i)=>(i+1)+". "+x.text).join("\n"):"Your memory vault is empty. Say “Remember that...” to save a note.");return;
+ }
+ if(q.startsWith("forget ")||q.startsWith("delete memory ")){
+   const target=raw.replace(/^(forget|delete memory)\s+/i,"").trim();
+   if(!target||target==="everything"){memory=[]}else{memory=memory.filter(x=>!normalized(x.text).includes(normalized(target)))}
+   updateMemory();reply(target&&target!=="everything"?"I removed matching notes from this device’s memory.":"Your saved memory has been cleared.");return;
+ }
+ if(q==="clear memory"||q==="forget everything"){memory=[];updateMemory();reply("Your saved memory has been cleared from this browser.");return}
+ if(q.includes("what time")||q==="time"||q.includes("current time")){reply("The time here is "+new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})+".");return}
+ if(q.includes("what date")||q.includes("today's date")||q==="date"||q.includes("what day is it")){reply("Today is "+new Date().toLocaleDateString([], {weekday:"long",day:"numeric",month:"long",year:"numeric"})+".");return}
+ if(q.startsWith("search for ")||q.startsWith("google ")||q.startsWith("search ")){
+   const term=raw.replace(/^(search for|search|google)\s+/i,"").trim();if(term){reply("Opening a web search for: "+term);openExternal("https://www.google.com/search?q="+encodeURIComponent(term))}else reply("What would you like me to search for?");return;
+ }
+ const openMatch=q.match(/^(?:please )?(?:open|launch|go to)\s+(.+)$/);
+ if(openMatch){const name=openMatch[1].replace(/[.!?]+$/,"").trim();const key=Object.keys(knownSites).find(k=>name===k||name.includes(k));if(key){reply("Opening "+key.charAt(0).toUpperCase()+key.slice(1)+".");openExternal(knownSites[key])}else{reply("I don’t have a quick link for that yet. I can open Google, YouTube, GitHub, ChatGPT, Gmail, Calendar, Drive, Maps, Spotify or Wikipedia.");}return}
+ if(q.includes("camera")&&(q.includes("turn on")||q.includes("enable")||q.includes("start"))){enableCamera();reply("I’ve requested camera access. The browser will show its own permission prompt.");return}
+ if(q.includes("camera")&&(q.includes("turn off")||q.includes("disable")||q.includes("stop"))){disableCamera();reply("Camera preview is off.");return}
+ if(q.includes("help")||q==="commands"||q==="what can you do"){reply("Here are my current local commands:\n• “Remember that ...” to save a note.\n• “What do you remember?” to review saved notes.\n• “Forget ...” or “clear memory” to remove notes.\n• “What time is it?” or “What’s today’s date?”\n• “Search for ...” to open Google Search.\n• “Open YouTube / Gmail / Calendar / Drive / GitHub / ChatGPT”.\n\nYou can also use voice input, spoken replies and the optional camera preview. Advanced AI conversation and direct account integrations need a secure AI service connection.");return}
+ if(q.includes("who are you")||q.includes("what are you")){reply("I’m Chat Bot, a personal assistant interface. This first version runs locally in your browser, with voice, camera preview, quick links and a private memory vault.");return}
+ if(q.includes("thank")){reply("You’re welcome. Ready for the next command.");return}
+ reply("I’ve received that. I’m currently running in free local mode, so I can handle saved memory, time and date, quick commands and website shortcuts, but I don’t have a connected language model for general conversation yet.\n\nTry “help” to see what works, or use the Open ChatGPT shortcut for a full AI conversation.");
+}
+$("chatForm").addEventListener("submit",e=>{e.preventDefault();const v=$("chatInput").value;$("chatInput").value="";handle(v)});
+$("newChat").addEventListener("click",()=>{messages=[intro];write(STORE.messages,messages);renderMessages();toast("New conversation")});
+document.querySelectorAll("[data-command]").forEach(b=>b.addEventListener("click",()=>handle(b.dataset.command)));
+document.querySelectorAll(".launch").forEach(b=>b.addEventListener("click",()=>openExternal(b.dataset.url)));
+$("voiceBtn").addEventListener("click",()=>{voiceOn=!voiceOn;write(STORE.voice,voiceOn);$("voiceBtn").classList.toggle("active",voiceOn);toast(voiceOn?"Spoken replies enabled":"Spoken replies disabled");if(voiceOn)speak("Spoken replies are enabled.")});
+$("micBtn").addEventListener("click",startListening);
+function startListening(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){reply("Voice input is not supported in this browser. Try the latest Chrome or Edge, or type your message instead.",false);return}
+ if(isListening&&recognition){recognition.stop();return}
+ recognition=new SR();recognition.lang=navigator.language||"en-US";recognition.interimResults=false;recognition.maxAlternatives=1;
+ recognition.onstart=()=>{isListening=true;$("micBtn").classList.add("active");setOrb("listening","LISTENING");$("chatSub").textContent="Listening · speak now"};
+ recognition.onresult=e=>{const spoken=e.results[0][0].transcript;$("chatInput").value=spoken;handle(spoken)};
+ recognition.onerror=e=>{reply("Microphone input ended: "+e.error+". You can still type a message.",false)};
+ recognition.onend=()=>{isListening=false;$("micBtn").classList.remove("active");setOrb("","STANDING BY");$("chatSub").textContent="Ready when you are · local assistant mode"};
+ try{recognition.start()}catch(e){reply("The microphone could not start. Please try again.",false)}
+}
+$("cameraBtn").addEventListener("click",()=>cameraStream?disableCamera():enableCamera());
+async function enableCamera(){
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast("Camera needs HTTPS or localhost");return}
+ try{cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});$("cameraVideo").srcObject=cameraStream;$("cameraVideo").style.display="block";$("cameraPlaceholder").style.display="none";$("cameraStatus").textContent="PRIVACY SHUTTER · OPEN";$("cameraBtn").textContent="Turn off";$("cameraBtn").classList.add("active");toast("Camera preview enabled")}
+ catch(e){cameraStream=null;reply(e.name==="NotAllowedError"?"Camera permission was denied. You can enable it in your browser’s site settings.":"The camera could not be started: "+e.message,false)}
+}
+function disableCamera(){if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null}$("cameraVideo").srcObject=null;$("cameraVideo").style.display="none";$("cameraPlaceholder").style.display="block";$("cameraStatus").textContent="PRIVACY SHUTTER · CLOSED";$("cameraBtn").textContent="Enable camera";$("cameraBtn").classList.remove("active");}
+function openModal(mode){
+ const host=$("modalContent");
+ if(mode==="memory"){
+  $("modalTitle").textContent="Memory vault";
+  host.innerHTML='<div class="setting-section"><h3>Your saved notes</h3><p>These notes are stored in this browser only. They are not sent to a server by this app.</p><div class="memory-list" id="memoryItems"></div></div><div class="setting-section"><button class="danger" id="clearMemory">Clear all saved memory</button></div>';
+  const list=$("memoryItems");if(!memory.length)list.innerHTML='<div class="empty">No saved notes yet.</div>';else memory.forEach(item=>{const row=document.createElement("div");row.className="memory-item";const span=document.createElement("span");span.textContent=item.text;const btn=document.createElement("button");btn.textContent="Remove";btn.addEventListener("click",()=>{memory=memory.filter(x=>x.id!==item.id);updateMemory();openModal("memory")});row.append(span,btn);list.append(row)});
+  $("clearMemory").addEventListener("click",()=>{memory=[];updateMemory();openModal("memory")});
+ }else if(mode==="connections"){
+  $("modalTitle").textContent="Connections";
+  host.innerHTML='<div class="setting-section"><h3>Website shortcuts</h3><p>These buttons open websites in a new tab. They do not sign you in or grant this app access to your accounts.</p><div class="action-grid" style="margin-top:12px"><button class="action" data-site="google">⌕ Google</button><button class="action" data-site="youtube">▷ YouTube</button><button class="action" data-site="gmail">✉ Gmail</button><button class="action" data-site="calendar">▦ Calendar</button><button class="action" data-site="drive">▱ Drive</button><button class="action" data-site="github">⌘ GitHub</button></div></div><div class="setting-section"><h3>AI model connection</h3><p>This free static website does not contain a hosted AI model. Connecting one needs a secure server and a provider API key. Never paste a private API key into this page or a public GitHub file.</p></div>';
+  host.querySelectorAll("[data-site]").forEach(b=>b.addEventListener("click",()=>openExternal(knownSites[b.dataset.site])));
+ }else{
+  $("modalTitle").textContent="Settings & privacy";
+  host.innerHTML='<div class="setting-section"><h3>Assistant preferences</h3><div class="setting-row"><span>Spoken replies</span><button class="tiny-btn" id="settingVoice">'+(voiceOn?"Enabled":"Disabled")+'</button></div></div><div class="setting-section"><h3>Privacy controls</h3><p>Memory and chat history stay in this browser’s local storage. The camera is off by default and only starts after you press Enable camera and approve the browser prompt. Video is previewed only and never recorded or uploaded by this app. Voice recognition may be processed by your browser or its speech provider.</p></div><div class="setting-section"><h3>Manage data</h3><div class="setting-row"><span>Saved memory</span><button class="tiny-btn" id="settingsMemory">Review memory</button></div><div class="setting-row"><span>Chat history</span><button class="danger" id="clearChat">Clear conversation</button></div></div><div class="setting-section"><h3>About AI</h3><p>This version uses browser features and built-in local commands. It does not pretend to be a cloud AI model. A real AI connection must be added through a secure backend.</p></div>';
+  $("settingVoice").addEventListener("click",()=>{voiceOn=!voiceOn;write(STORE.voice,voiceOn);$("voiceBtn").classList.toggle("active",voiceOn);openModal("settings")});
+  $("settingsMemory").addEventListener("click",()=>openModal("memory"));
+  $("clearChat").addEventListener("click",()=>{messages=[intro];write(STORE.messages,messages);renderMessages();closeModal()});
+ }
+ $("modalBackdrop").classList.add("open");
+}
+function closeModal(){$("modalBackdrop").classList.remove("open")}
+$("settingsBtn").addEventListener("click",()=>openModal("settings"));$("topSettings").addEventListener("click",()=>openModal("settings"));$("closeModal").addEventListener("click",closeModal);$("modalBackdrop").addEventListener("click",e=>{if(e.target===$("modalBackdrop"))closeModal()});
+$("viewMemory").addEventListener("click",()=>openModal("memory"));$("navMemory").addEventListener("click",()=>openModal("memory"));$("navConnect").addEventListener("click",()=>openModal("connections"));$("navCamera").addEventListener("click",()=>{document.querySelector(".camera-box").scrollIntoView({behavior:"smooth",block:"center"});if(!cameraStream)toast("Camera stays off until you enable it")});$("navChat").addEventListener("click",()=>$("chatInput").focus());
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
+renderMessages();updateMemory();$("voiceBtn").classList.toggle("active",voiceOn);
+})();
+</script>
+</body>
+</html>
